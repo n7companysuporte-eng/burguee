@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BurgerControl UI PRO</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body { font-family: 'Poppins', sans-serif; }
+.page { display:none }
+.page.active { display:block }
+</style>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- ONBOARDING -->
+<div id="onboarding" class="page active h-screen flex flex-col justify-between bg-gradient-to-b from-orange-400 to-orange-600 text-white p-6">
+
+  <div class="text-center mt-10">
+    <h1 class="text-2xl font-bold">BURGER CONTROL</h1>
+  </div>
+
+  <div class="flex flex-col items-center text-center">
+    <div class="text-6xl mb-6">🍔</div>
+    <h2 class="text-xl font-semibold mb-2">Controle total do seu negócio</h2>
+    <p class="text-sm opacity-90">Financeiro, estoque e relatórios em um só lugar</p>
+  </div>
+
+  <button onclick="nav('home')" class="bg-white text-orange-500 font-bold py-3 rounded-full">
+    COMEÇAR
+  </button>
+
+</div>
+
+<!-- HOME DASH -->
+<div id="home" class="page p-4">
+
+  <h2 class="text-xl font-bold mb-4">Dashboard</h2>
+
+  <div class="grid grid-cols-2 gap-4">
+
+    <div class="bg-white p-4 rounded-2xl shadow">
+      <p class="text-gray-500 text-sm">Faturamento</p>
+      <h3 id="fat" class="text-lg font-bold">R$0</h3>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow">
+      <p class="text-gray-500 text-sm">Lucro</p>
+      <h3 id="lucro" class="text-lg font-bold">R$0</h3>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow">
+      <p class="text-gray-500 text-sm">Registros</p>
+      <h3 id="pedidos" class="text-lg font-bold">0</h3>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow">
+      <p class="text-gray-500 text-sm">Média</p>
+      <h3 id="ticket" class="text-lg font-bold">R$0</h3>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FINANCEIRO -->
+<div id="financeiro" class="page p-4">
+
+  <h2 class="text-xl font-bold mb-3">Faturamento</h2>
+
+  <div class="bg-white p-3 rounded-2xl shadow mb-3 flex gap-2">
+    <input id="valor" placeholder="Valor" class="flex-1 p-2 border rounded">
+    <button onclick="addFaturamento()" class="bg-orange-500 text-white px-4 rounded">
+      Adicionar
+    </button>
+  </div>
+
+  <div id="listaFinanceiro"></div>
+
+</div>
+
+<!-- ESTOQUE -->
+<div id="estoque" class="page p-4">
+
+  <h2 class="text-xl font-bold mb-3">Estoque</h2>
+
+  <div class="bg-white p-3 rounded-2xl shadow mb-3 flex gap-2">
+    <input id="item" placeholder="Item" class="flex-1 p-2 border rounded">
+    <input id="qtd" placeholder="Qtd" class="w-20 p-2 border rounded">
+    <button onclick="addItem()" class="bg-orange-500 text-white px-4 rounded">
+      +
+    </button>
+  </div>
+
+  <div id="listaEstoque"></div>
+
+</div>
+
+<!-- RELATÓRIO -->
+<div id="relatorio" class="page p-4">
+
+  <h2 class="text-xl font-bold mb-3">Relatórios</h2>
+
+  <div class="bg-white p-4 rounded-2xl shadow">
+    <button onclick="relatorio()" class="bg-orange-500 text-white w-full py-2 rounded">
+      Gerar Relatório
+    </button>
+
+    <div id="relResultado" class="mt-3 text-sm"></div>
+  </div>
+
+</div>
+
+<!-- MENU -->
+<div class="fixed bottom-0 w-full bg-white shadow flex justify-around py-3 text-sm font-semibold">
+
+  <button onclick="nav('home')">Início</button>
+  <button onclick="nav('financeiro')">Financeiro</button>
+  <button onclick="nav('estoque')">Estoque</button>
+  <button onclick="nav('relatorio')">Relatório</button>
+
+</div>
+
+<script>
+let financeiro = JSON.parse(localStorage.getItem('financeiro')) || []
+let estoque = JSON.parse(localStorage.getItem('estoque')) || []
+
+function save(){
+  localStorage.setItem('financeiro', JSON.stringify(financeiro))
+  localStorage.setItem('estoque', JSON.stringify(estoque))
+}
+
+function nav(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'))
+  document.getElementById(p).classList.add('active')
+}
+
+function addFaturamento(){
+  let valor = parseFloat(document.getElementById('valor').value) || 0
+  financeiro.push({valor})
+  save()
+  renderFinanceiro()
+  atualizar()
+}
+
+function renderFinanceiro(){
+  listaFinanceiro.innerHTML=''
+  financeiro.forEach((f,i)=>{
+    listaFinanceiro.innerHTML += `
+    <div class="bg-white p-3 rounded-2xl shadow mb-2 flex justify-between">
+      <span>R$${f.valor}</span>
+      <button onclick="removerFin(${i})">X</button>
+    </div>`
+  })
+}
+
+function removerFin(i){
+  financeiro.splice(i,1)
+  save()
+  renderFinanceiro()
+  atualizar()
+}
+
+function addItem(){
+  let nome = item.value.toLowerCase()
+  let qtdv = parseInt(qtd.value)
+
+  let ex = estoque.find(e=>e.nome===nome)
+  if(ex){ ex.qtd += qtdv }
+  else{ estoque.push({nome,qtd:qtdv}) }
+
+  save()
+  renderEstoque()
+}
+
+function renderEstoque(){
+  listaEstoque.innerHTML=''
+  estoque.forEach((e,i)=>{
+    listaEstoque.innerHTML += `
+    <div class="bg-white p-3 rounded-2xl shadow mb-2 flex justify-between">
+      <span>${e.nome} (${e.qtd})</span>
+      <button onclick="removerEst(${i})">X</button>
+    </div>`
+  })
+}
+
+function removerEst(i){
+  estoque.splice(i,1)
+  save()
+  renderEstoque()
+}
+
+function atualizar(){
+  let total = financeiro.reduce((a,b)=>a+b.valor,0)
+  fat.innerText='R$'+total
+  lucro.innerText='R$'+(total*0.6)
+  pedidos.innerText=financeiro.length
+  ticket.innerText='R$'+(total/financeiro.length||0)
+}
+
+function relatorio(){
+  let total = financeiro.reduce((a,b)=>a+b.valor,0)
+  relResultado.innerHTML = `
+    Faturamento: R$${total}<br><br>
+    Estoque:<br>
+    ${estoque.map(e=>`${e.nome}: ${e.qtd}`).join('<br>')}
+  `
+}
+
+renderFinanceiro()
+renderEstoque()
+atualizar()
+</script>
+
+</body>
+</html>
